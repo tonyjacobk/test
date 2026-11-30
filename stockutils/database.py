@@ -188,4 +188,4 @@ def check_in_sector_cache(repName):
         return True
     return False
 #get_last_ndays_data()
-get_last_ndays_sector_date()
+#get_last_ndays_sector_date()

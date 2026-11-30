@@ -1,16 +1,15 @@
 from flask import Flask, render_template, request, redirect, url_for,Blueprint
-from aiven import get_rows,get_broker,connect,is_present
+from stockutils import get_rows,get_broker,db,is_present,res
 import urllib.parse
 import math
-from redis_man import res
-from controls import brokers
+from stockutils import brokers
 #from megclass import MegaMan
 sector_bp=Blueprint("sector",__name__)
 unique_sorted_brokers = sorted(set(brokers.values()))
 # Database configuration
 
 def get_connection():
-  return connect()
+  return db.conns
 @sector_bp.route('/')
 @sector_bp.route('/<int:page>')
 @sector_bp.route('/filter/<key>/<value>/<int:page>')
@@ -45,9 +44,9 @@ def index(key=None, value=None, page=1):
 
     where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
     # Get total number of rows for pagination
-    count_query = "SELECT COUNT(*) " + base_query + where_clause
+    count_query = "SELECT COUNT(*) AS total " + base_query + where_clause
     cursor.execute(count_query, tuple(params))
-    total_rows = cursor.fetchone()['COUNT(*)']
+    total_rows = cursor.fetchone()['total']
     total_pages = math.ceil(total_rows / page_size)
 
     # Get data for the current page
@@ -162,7 +161,7 @@ def edit():
     cursor = conn.cursor()
     cursor.execute("""
         UPDATE gen_reports
-        SET company=%s,report_date=%s,broker=%s,URL=%s,site=%s
+        SET company=%s,report_date=%s,broker=%s,"URL"=%s,site=%s
         where id = %s
     """, (company,report_date,broker,URL,site,cid))
     conn.commit()

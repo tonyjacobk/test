@@ -1,10 +1,10 @@
 from flask import Flask, render_template,Blueprint,request,redirect,url_for
-from aiven import get_rows,get_broker,get_stock,get_stock_partial,add_company
+from stockutils import get_rows,get_broker,get_stock,get_stock_partial,add_company
 from price import get_price,load_price,get_date
 import urllib.parse
-from controls import brokers
+from stockutils import brokers
 
-rows_per_page=2
+rows_per_page=20
 row_dict=load_price()
 report_date=row_dict["Bhavdate"]
 report_bp=Blueprint("report",__name__)

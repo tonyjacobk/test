@@ -219,5 +219,5 @@ def save():
 
 
 initialize_logger()
-get_last_ndays_data(20)
+#get_last_ndays_data(20)
 BRKRS= list(dict.fromkeys(brokers.values()))

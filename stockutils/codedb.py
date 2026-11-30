@@ -1,29 +1,18 @@
 import pymysql
 from .file_utils import read_first_line
+from .aiven import  db
 import logging
 import os
 logger = logging.getLogger(__name__)
 timeout = 10
 class CodeClient:
  def __init__(self):
-  self.conn=self.connect()
+  self.conn=db.get_connection()
   self.cursor=self.conn.cursor()
   print("CodeDB Init")
 
- def connect(self):
-  passwd=passwd=os.environ.get('password')
-  connection = pymysql.connect(
-  charset="utf8mb4",
-  connect_timeout=timeout,
-  cursorclass=pymysql.cursors.DictCursor,
-  db="defaultdb",
-  host="mysql-debe0f5-tonyjacobk-250a.j.aivencloud.com",
-  password=passwd,
-  read_timeout=timeout,
-  port=19398,
-  user="avnadmin",
-  write_timeout=timeout,
-)
+ def mconnect(self):
+  connection=connect() 
   return connection
 
 

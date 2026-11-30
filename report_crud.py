@@ -1,16 +1,15 @@
 from flask import Flask, render_template, request, redirect, url_for,Blueprint
-from aiven import get_rows,get_broker,connect
+from stockutils import get_rows,get_broker,db,res
 import urllib.parse
 import math
-from redis_man import res
 
 #from megclass import MegaMan
 crud_bp=Blueprint("crud",__name__)
 
 # Database configuration
-
+ALL=' nsekey AS "NSEKEY", broker, url AS "URL",company,recommendation,target,report_date,site '
 def get_connection():
-  return connect()
+  return db.conns
 @crud_bp.route('/')
 @crud_bp.route('/<int:page>')
 @crud_bp.route('/filter/<key>/<value>/<int:page>')
@@ -28,7 +27,7 @@ def index(key=None, value=None, page=1):
     search_by_broker= request.args.get('search_by_broker', '')
 
     # Base query
-    base_query = "FROM reports "
+    base_query = " FROM reports "
     sort_query= "ORDER BY report_date DESC "
     conditions = []
     params = []
@@ -51,23 +50,21 @@ def index(key=None, value=None, page=1):
     where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
     print("Where",where_clause)
     # Get total number of rows for pagination
-    count_query = "SELECT COUNT(*) " + base_query + where_clause
+    count_query = "SELECT COUNT(*) AS total " + base_query + where_clause
     print(count_query)
     cursor.execute(count_query, tuple(params))
-    total_rows = cursor.fetchone()['COUNT(*)']
+    total_rows = cursor.fetchone()['total']
     total_pages = math.ceil(total_rows / page_size)
 
     # Get data for the current page
-    data_query = "SELECT * " + base_query + where_clause +sort_query+ f" LIMIT %s OFFSET %s"
+    data_query = "SELECT " +ALL + base_query + where_clause +sort_query+ f" LIMIT %s OFFSET %s"
     if not where_clause:
-         data_query = "SELECT * " + base_query + sort_query+where_clause + f" LIMIT %s OFFSET %s"
+         data_query = "SELECT "+ ALL + base_query + sort_query+where_clause + f" LIMIT %s OFFSET %s"
     print(data_query)
     params.extend([page_size, offset])
     cursor.execute(data_query, tuple(params))
 
     rows = cursor.fetchall()
-    cursor.close()
-    conn.close()
 
     return render_template('crudindex.html',
                            rows=rows,
@@ -98,7 +95,7 @@ def move():
     cursor = conn.cursor()
     cursor.execute("""
        INSERT into  gen_reports
-        (company,report_date,broker,URL,site)
+        (company,report_date,broker,"URL",site)
         VALUES (%s,%s,%s,%s,%s)
     """, (company,report_date,broker,url,site))
     cursor.execute("""
@@ -111,8 +108,6 @@ def move():
         WHERE company=%s AND broker=%s AND report_date=%s
    """, (company, broker, report_date))
     conn.commit()
-    cursor.close()
-    conn.close()
     search_params={'search_by_code':code,'search_by_company':comp}
     return redirect(url_for('crud.index',page=pag,**search_params))
 
@@ -158,8 +153,6 @@ def multiple_delete():
         """,(row_data["code"],row_data["broker"], row_data["date"]))
         selected_data.append(row_data)
     conn.commit()
-    cursor.close()
-    conn.close()
 
     return redirect(url_for('crud.index',page=pag,**search_params))
 
@@ -183,13 +176,20 @@ def save():
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
-        REPLACE INTO reports 
-        (company, broker, URL, recommendation, target, report_date, site,NSEKEY) 
-        VALUES (%s, %s, %s, %s, %s, %s, %s,%s)
-    """, data)
+    INSERT INTO reports
+    (company, broker, url, recommendation, target, report_date, site, nsekey)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+    ON CONFLICT (company,broker,report_date)
+    DO UPDATE SET
+        company = EXCLUDED.company,
+        broker = EXCLUDED.broker,
+        recommendation = EXCLUDED.recommendation,
+        target = EXCLUDED.target,
+        report_date = EXCLUDED.report_date,
+        site = EXCLUDED.site,
+        nsekey = EXCLUDED.nsekey
+""", data)
     conn.commit()
-    cursor.close()
-    conn.close()
     search_params={'search_by_code':code,'search_by_company':comp,'search_by_broker':brok}
     return redirect(url_for('crud.index',page=pag,**search_params))
 
