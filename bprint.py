@@ -1,3 +1,4 @@
+import os
 from flask import Flask
 from myapp import report_bp
 from nsecodes import nse_bp
@@ -6,7 +7,13 @@ from report_crud import crud_bp
 from sector import sector_bp
 from show import show_bp
 from sudb_updator import sudb_bp
+
+from dotenv import load_dotenv
+load_dotenv()
+
 app = Flask(__name__)
+app.secret_key=os.environ.get('flask_secret')
+
 app.register_blueprint(report_bp)
 app.register_blueprint(bhav_bp)
 app.register_blueprint(nse_bp,url_prefix="/code")

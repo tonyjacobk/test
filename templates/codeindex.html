@@ -42,9 +42,18 @@
                 <a href="{{ url_for('nse.edit', code=company.code) }}">Edit</a>
                 <a href="{{ url_for('nse.delete', code=company.code) }}">Delete</a>
             </td>
+	    {% endfor %}
         </tr>
-        {% endfor %}
-    </table>
+{% with messages = get_flashed_messages(with_categories=True) %}
+    {% if messages %}
+      <script>
+        const flashedMessages = {{ messages | tojson }};
+        flashedMessages.forEach(([category, message]) => {
+          alert(message);
+        });
+      </script>
+    {% endif %}
+  {% endwith %}
 </body>
 </html>
 

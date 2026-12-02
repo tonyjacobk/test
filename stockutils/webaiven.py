@@ -150,11 +150,10 @@ def get_stock_partial(pageNo, per_page, stock):
         pass
 
 
-def is_present(conn, comp, brok, date_str):
+def is_present(cur, comp, brok, date_str):
     base_date = datetime.strptime(date_str, "%Y-%m-%d")
     start_date = (base_date - timedelta(days=10)).date()
     end_date = (base_date + timedelta(days=10)).date()
-
     query = """
         SELECT nsekey AS "NSEKEY", broker, url AS "URL",company,recommendation,target,report_date,site
         FROM reports

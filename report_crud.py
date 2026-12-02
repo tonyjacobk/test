@@ -1,13 +1,15 @@
-from flask import Flask, render_template, request, redirect, url_for,Blueprint
+from flask import Flask, render_template, request, redirect, url_for,Blueprint,flash
 from stockutils import get_rows,get_broker,db,res
 import urllib.parse
 import math
+import psycopg2
+from psycopg2 import errors
 
 #from megclass import MegaMan
 crud_bp=Blueprint("crud",__name__)
 
 # Database configuration
-ALL=' nsekey AS "NSEKEY", broker, url AS "URL",company,recommendation,target,report_date,site '
+ALL=' nsekey AS "NSEKEY", broker, url AS "URL",company,recommendation,target,report_date,site ,id'
 def get_connection():
   return db.conns
 @crud_bp.route('/')
@@ -91,26 +93,43 @@ def move():
     report_date = request.form['report_date']
     url=request.form['URL']
     site=request.form['site']
+    report_id=request.form['bid']
+    print(report_id)
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("""
+    print(company,report_date,broker,url,site)
+    try:
+     cursor.execute("""
        INSERT into  gen_reports
         (company,report_date,broker,"URL",site)
         VALUES (%s,%s,%s,%s,%s)
     """, (company,report_date,broker,url,site))
-    cursor.execute("""
+     print("Inserted ")
+     cursor.execute("""
         SELECT site  FROM reports
         WHERE company=%s AND broker=%s AND report_date=%s
         """,(company, broker, report_date))
-    results=cursor.fetchall()
-    cursor.execute("""
+     results=cursor.fetchall()
+     cursor.execute("""
         DELETE FROM reports 
-        WHERE company=%s AND broker=%s AND report_date=%s
-   """, (company, broker, report_date))
-    conn.commit()
-    search_params={'search_by_code':code,'search_by_company':comp}
-    return redirect(url_for('crud.index',page=pag,**search_params))
+        WHERE id= %s
+   """, ( report_id,))
+     conn.commit()
+     print("Commited")
+    except  Exception as e:
+     print("In except",str(e))
+     try:
+        conn.rollback()
+        print("Will Flash")
+        flash("Database error")
+        print("Flashed")
 
+     except Exception as rb_err:
+        print(f"Rollback also failed: {rb_err}")
+    finally:
+     print("In finally")
+     search_params={'search_by_code':code,'search_by_company':comp}
+     return redirect(url_for('crud.index',page=pag,**search_params))    
 @crud_bp.route('/multiple_delete', methods=['POST'])
 def multiple_delete():
     print("In multiple delete")
@@ -158,38 +177,54 @@ def multiple_delete():
 
 @crud_bp.route('/save', methods=['POST'])
 def save():
+    print(request.form)
     code=request.form.get('search_by_code')
     comp=request.form.get('search_by_company')
     brok=request.form.get('search_by_broker')
     pag=request.form.get('page')
-
-    data = (
-        request.form['company'],
-        request.form['broker'],
-        request.form['URL'],
-        request.form['recommendation'],
-        request.form['target'],
-        request.form['report_date'],
-        request.form['site'],
-        request.form['code']
-    )
+    report_id=request.form.get('bid')
+    print("ID is ",report_id)
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("""
-    INSERT INTO reports
-    (company, broker, url, recommendation, target, report_date, site, nsekey)
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-    ON CONFLICT (company,broker,report_date)
-    DO UPDATE SET
-        company = EXCLUDED.company,
-        broker = EXCLUDED.broker,
-        recommendation = EXCLUDED.recommendation,
-        target = EXCLUDED.target,
-        report_date = EXCLUDED.report_date,
-        site = EXCLUDED.site,
-        nsekey = EXCLUDED.nsekey
-""", data)
-    conn.commit()
+    try:
+        cursor.execute(
+            """
+            UPDATE reports
+            SET company = %s,
+                broker = %s,
+                url = %s,
+                recommendation = %s,
+                target = %s,
+                report_date = %s,
+                site = %s,
+                nsekey = %s
+            WHERE id = %s
+            """,
+            (
+                request.form["company"],
+                request.form["broker"],
+                request.form["URL"],
+                request.form["recommendation"],
+                request.form["target"],
+                request.form["report_date"],
+                request.form["site"],
+                request.form["code"],
+                report_id,
+            ),
+        )
+        conn.commit()
+        flash("Report updated successfully!", "success")
+
+    except errors.UniqueViolation:
+        # Triggers specifically if the new (company, broker, report_date) already exists on another row
+        conn.rollback()
+        flash("Duplicate error: A report for this company, broker, and date already exists.", "error")
+
+    except psycopg2.Error as e:
+        # Catches any other database errors
+        conn.rollback()
+        flash(f"Database error: {e.pgerror or 'Could not update report.'}", "err")
+        
     search_params={'search_by_code':code,'search_by_company':comp,'search_by_broker':brok}
     return redirect(url_for('crud.index',page=pag,**search_params))
 

@@ -58,8 +58,6 @@ def index(key=None, value=None, page=1):
     cursor.execute(data_query, tuple(params))
 
     rows = cursor.fetchall()
-    cursor.close()
-    conn.close()
 
     return render_template('sectorindex.html',
                            rows=rows,
@@ -88,8 +86,6 @@ def delete_bulk():
         WHERE company=%s  AND report_date=%s
     """, (p[0],p[2]))
      conn.commit()
-    cursor.close()
-    conn.close()
     return redirect(url_for('sector.index'))
 
 @sector_bp.route('/save', methods=['POST'])
@@ -109,8 +105,6 @@ def save():
         VALUES (%s, %s, %s, %s, %s)
     """, data)
     conn.commit()
-    cursor.close()
-    conn.close()
     return redirect(url_for('sector.index'))
 @sector_bp.route('/move', methods=['POST'])
 def move():
@@ -130,7 +124,7 @@ def move():
     cursor = conn.cursor()
 
     print(company,broker,report_date)
-    stat,reps=is_present(conn,company,broker,report_date)
+    stat,reps=is_present(cursor,company,broker,report_date)
     if not stat:
      cursor.execute("""
        INSERT INTO reports
@@ -143,8 +137,6 @@ def move():
     """, (fname,olddate))
 
     conn.commit()
-    cursor.close()
-    conn.close()
     return redirect(url_for('sector.index'))
 
 @sector_bp.route('/edit', methods=['POST'])
@@ -165,6 +157,4 @@ def edit():
         where id = %s
     """, (company,report_date,broker,URL,site,cid))
     conn.commit()
-    cursor.close()
-    conn.close()
     return redirect(url_for('sector.index')) 

@@ -98,6 +98,7 @@
                     {% endfor %}
                     <input type="hidden" name="page" value="{{ page }}">
                     <input type="hidden" name="original_code" value="{{ row.NSEKEY }}">
+		    <input type="hidden" name="bid" value= "{{ row.id }}"
             <!-- DISPLAY -->
     <td><input type="text" name="company" value="{{ row.company }}"></td>
     <td><input type="text" name="code" value="{{ row.NSEKEY }}"></td>
@@ -147,6 +148,16 @@ function toggleAll(source) {
     }
 }
 </script>
+{% with messages = get_flashed_messages(with_categories=True) %}
+    {% if messages %}
+      <script>
+        const flashedMessages = {{ messages | tojson }};
+        flashedMessages.forEach(([category, message]) => {
+          alert(message);
+        });
+      </script>
+    {% endif %}
+  {% endwith %}
 
 </body>
 </html>
