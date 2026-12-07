@@ -37,8 +37,8 @@ class CodeClient:
             WHERE {field}  = %s
         ) AS row_exists
     """
-    cursor.execute(query, (var))
-    result = cursor.fetchone()
+    self.cursor.execute(query, (var,))
+    result = self.cursor.fetchone()
     return result 
       
 

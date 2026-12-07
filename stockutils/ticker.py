@@ -18,6 +18,7 @@ def choose_only_equity_instruments(datalist):
 
    
 def remove_PP_and_RE(data):
+     print(data)
     # Create a set of all symbols for quick lookup
      all_symbols = {item['symbol'] for item in data}
     
