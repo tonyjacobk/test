@@ -13,6 +13,7 @@ unique_sorted_brokers = sorted(set(brokers.values()))
 @report_bp.route('/')
 @report_bp.route('/<int:page>')
 def index(page=1):
+    print("Page is ",page)
     data,total_pages=get_rows(page,rows_per_page)
     get_price(data,row_dict)
     print(data)
@@ -30,7 +31,7 @@ def search_broker(brok,page=1):
 def search_stock(stock,page=1):
     print (stock)
     stock=urllib.parse.unquote(urllib.parse.unquote(stock))
-    print(stock)
+    print("Psge is ",page)
     data,total_pages=get_stock(page,rows_per_page,stock)
     get_price(data,row_dict)
     return render_template('index.html', data=data, page=page, total_pages=total_pages,company=stock,report_date=report_date)
@@ -38,7 +39,7 @@ def search_stock(stock,page=1):
 @report_bp.route('/partialstok/<stock>')
 @report_bp.route('/partialstok/<stock>/<int:page>')
 def search_stock_partial(stock,page=1):
-    print (stock)
+    print ("Page ", page)
     stock=urllib.parse.unquote(urllib.parse.unquote(stock))
     print(stock)
     data,total_pages=get_stock_partial(page,rows_per_page,stock)

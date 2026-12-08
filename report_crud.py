@@ -39,14 +39,14 @@ def index(key=None, value=None, page=1):
         params.append(value)
 
     if search_by_code:
-        conditions.append("NSEKEY LIKE %s")
+        conditions.append("NSEKEY ILIKE %s")
         params.append(f"%{search_by_code}%")
 
     if search_by_company:
-        conditions.append("company LIKE %s")
+        conditions.append("company ILIKE %s")
         params.append(f"%{search_by_company}%")
     if search_by_broker:
-        conditions.append("broker LIKE %s")
+        conditions.append("broker ILIKE %s")
         params.append(f"%{search_by_broker}%")
 
     where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""

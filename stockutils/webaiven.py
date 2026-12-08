@@ -71,7 +71,7 @@ def get_broker(pageNo, per_page, broker):
     ibrk = f"%{broker}%"
     try:
         cursor.execute(
-            "SELECT COUNT(*) AS count FROM reports WHERE broker LIKE %s",
+            "SELECT COUNT(*) AS count FROM reports WHERE broker ILIKE %s",
             (ibrk,),
         )
         total_rows = cursor.fetchone()["count"]
@@ -82,7 +82,7 @@ def get_broker(pageNo, per_page, broker):
             """
             SELECT nsekey AS "NSEKEY", broker, url AS "URL",company,recommendation,target,report_date,site
             FROM reports
-            WHERE broker LIKE %s
+            WHERE broker ILIKE %s
             ORDER BY report_date DESC
             LIMIT %s OFFSET %s
             """,
@@ -98,7 +98,7 @@ def get_stock(pageNo, per_page, stock):
     per_page = per_page or PER_PAGE
     try:
         cursor.execute(
-            "SELECT COUNT(*) AS count FROM reports WHERE company = %s",
+            "SELECT COUNT(*) AS count FROM reports WHERE company ILIKE  %s",
             (stock,),
         )
         total_rows = cursor.fetchone()["count"]
@@ -109,7 +109,7 @@ def get_stock(pageNo, per_page, stock):
             """
             SELECT nsekey AS "NSEKEY", broker, url AS "URL",company,recommendation,target,report_date,site
             FROM reports
-            WHERE company = %s
+            WHERE company ILIKE  %s
             ORDER BY report_date DESC
             LIMIT %s OFFSET %s
             """,
@@ -122,23 +122,24 @@ def get_stock(pageNo, per_page, stock):
 
 
 def get_stock_partial(pageNo, per_page, stock):
+    print("In get stock partial")
     per_page = per_page or PER_PAGE
     istock = f"%{stock}%"
     try:
         cursor.execute(
-            "SELECT COUNT(*) AS count FROM reports WHERE company LIKE %s",
+            "SELECT COUNT(*) AS count FROM reports WHERE company ILIKE %s",
             (istock,),
         )
         total_rows = cursor.fetchone()["count"]
         print(total_rows)
         total_pages = ceil(total_rows / per_page) if total_rows else 0
         offset = (pageNo - 1) * per_page
-
+        print(offset)
         cursor.execute(
             """
             SELECT nsekey AS "NSEKEY", broker, url AS "URL",company,recommendation,target,report_date,site
             FROM reports
-            WHERE company LIKE %s
+            WHERE company ILIKE %s
             ORDER BY report_date DESC
             LIMIT %s OFFSET %s
             """,
