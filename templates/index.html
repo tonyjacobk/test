@@ -348,11 +348,11 @@ function closeModal() {
     {% elif company is defined %}
 
             {% if page > 1 %}
-               <a href="{{ url_for('report.search_stock',stock =company|urlencode, page=page-1) }}">Previous</a>
+               <a href="{{ url_for('report.search_stock_partial',stock =company|urlencode, page=page-1) }}">Previous</a>
             {% endif %}
             <span>Page {{ page }} of {{ total_pages }}</span>
             {% if page < total_pages %}
-                <a href="{{ url_for('report.search_stock', stock =company|urlencode,page=page+1) }}">Next</a>
+                <a href="{{ url_for('report.search_stock_partial', stock =company|urlencode,page=page+1) }}">Next</a>
             {% endif %}
 
     {% else %}

@@ -1,4 +1,4 @@
-cd /home/ubuntu/web/stocks
+cd /home/ubuntu/web/test
 python3 download_bhav_copy.py
 
 git add dictprice.json
