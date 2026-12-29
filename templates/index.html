@@ -216,17 +216,29 @@
             {{ row['company'] }}
 		    </td>
 		    <td>
-		    <a href="{{ url_for('report.search_broker',brok =row['broker']|urlencode) }}">
-            {{ row['broker'] }}
-		    </a> </td> 
+		<a href="{{ url_for('report.search_broker', brok=row['broker']|replace('_tel', '')|urlencode) }}">
+    {{ row['broker']|replace('_tel', '') }}
+</a>
+		   </td> 
                     <td>{{ row['recommendation'] }}</td>
                     <td>{{ row['target'] }}</td>
 		    <td>{{ row['price'] }}</td>
                     <td>
-		    {% if row.URL %}
-        <a href="{{ row.URL.replace('https://mega.co.nz/#!', request.url_root.rstrip('/') + '/show/') }}" target="_blank">
-            {% endif %}
-		    <img src="{{ url_for('static', filename='icon.png') }}" alt="URL Icon" width="20">
+		{% if row.URL %}
+    {% if row.URL.startswith('https://mega.co.nz/#!') %}
+        <a href="{{ row.URL.replace('https://mega.co.nz/#!', request.url_root.rstrip('/') + '/show/', 1) }}" target="_blank">
+
+    {% elif row.URL.startswith('https://myapp.com') %}
+        <a href="javascript:void(0)"
+	    onclick="window.open('{{ request.url_root.rstrip('/') }}/tele{{ row.URL.replace('https://myapp.com', '', 1) }}',
+       'teleWindow',
+       'width=500,height=400,resizable=yes,scrollbars=yes'); return false;">
+
+    {% else %}
+        <a href="{{ row.URL }}" target="_blank">
+    {% endif %}
+    {% endif %}
+		   <img src="{{ url_for('static', filename='icon.png') }}" alt="URL Icon" width="20">
                         </a>
                     </td>
                 </tr>

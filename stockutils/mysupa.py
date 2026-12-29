@@ -17,7 +17,9 @@ load_dotenv()
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")      # e.g. "https://xxxxx.supabase.co"
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")      # anon or service_role key
-TABLE_NAME = "Details"                # replace with your actual table name
+TABLE_NAME = "Details"   
+TABLE_TEL="Foreign"
+# replace with your actual table name
 print(SUPABASE_URL)
 
 #supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
@@ -147,13 +149,16 @@ class SupaClass:
     with open(file_path, "r", encoding="utf-8") as f:
         content = f.read().strip()
         return ast.literal_eval(content) if content else []
-
+ def read_data_tel(self,tid):
+  response = (self.supabase.table(TABLE_TEL).select("*").eq("id", tid).execute())
+  return response.data[0]['report']
 sb=SupaClass()
 
 
 if __name__ == "__main__":
   sb=SupaClass()
  # sb.update_all_rows_text_and_hash()
+  """
   text='Internet September 2026 Sector Report Travel Plaorms—Going Places Nuvama Institutional Equities Parth Ghiya PARTH.GHIYA@nuvama.com Vibhor Singhal VIBHOR.SINGHAL@nuvama.com INTERNET Nuvama Research is also available on www.nuvamaresearch.com, Bloomberg - NUVA, Thomson Reuters, and Factset Nuvama Institutional Equities Contents Executive Summary ................................................................................................. 2 Travel platforms – Going places .............................................................................. 4 Global Travel and Tourism Industry ........................................................................ 5 Trends in Hospitality Industry ................................................................................. 7 Emergence of Online Travel Agents ........................................................................ 9 Indian Travel Buyers’ Market ................................................................................ 10 Recommendations ................................................................................................ 11 Initiating Coverage TBO TEK .......................................................................................................... 13 The Story in Charts ......................................................................................... 15 Executive Summary ....................................................................................... 16 Business Overview ......................................................................................... 18 Investment Rationale .................................................................................... 20 Acquisitions ................................................................................................... 32 Financial Outlook ........................................................................................... 34 Valuations .........................................................'
  # a,b,c=sb.text_exists_in_db(text,"comp")
  # print(a,b,c)
@@ -161,7 +166,6 @@ if __name__ == "__main__":
   for row in response.data:
     text_len = len(row["text"]) if row.get("text") else 0
     print(f"id={row['id']}, length={text_len}")
-  """
   tabs=sb.read_data("../jikkatext")
   for i in tabs:
      print("Trying ",i["id"])
@@ -172,3 +176,4 @@ if __name__ == "__main__":
      print(i)
      sb.insert_report(i["id"],i["date"],"",i["recommendation"],i["target_price"],i["text"],i["link"],i["broker"])
   """
+  print(sb.read_data_tel(125))

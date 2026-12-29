@@ -2,7 +2,7 @@ from flask import Flask, render_template,Blueprint,request,redirect,url_for
 from stockutils import get_rows,get_broker,get_stock,get_stock_partial,add_company
 from price import get_price,load_price,get_date
 import urllib.parse
-from stockutils import brokers
+from stockutils import brokers,sb
 
 rows_per_page=20
 row_dict=load_price()
@@ -59,8 +59,13 @@ def addcomp():
     nsekey=request.form['nsekey']
     add_company(company,broker,URL,report_date,recomm,target,site,nsekey)
     return redirect(url_for('report.index'))
-
-
+@report_bp.route('/tele/<tid>')
+def get_tele_report(tid):
+    k=sb.read_data_tel(tid)
+    print(k)
+    k= k.replace("\n", "<br>")
+    k="<html><head></head><body>"+k+"</body></html>"
+    return k
 
 
 
